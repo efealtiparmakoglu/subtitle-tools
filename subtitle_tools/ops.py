@@ -56,10 +56,11 @@ def merge(a: List[Cue], b: List[Cue], gap_us: int = 1000) -> List[Cue]:
 def overlaps(cues: List[Cue]) -> List[Tuple[Cue, Cue]]:
     """Return the pairs of cues whose display times overlap."""
     bad: List[Tuple[Cue, Cue]] = []
-    s = sorted(cues, key=lambda c: c.start_us)
-    for i in range(1, len(s)):
-        if s[i].start_us < s[i - 1].end_us:
-            bad.append((s[i - 1], s[i]))
+    active: List[Cue] = []
+    for cue in sorted(cues, key=lambda c: c.start_us):
+        active = [other for other in active if other.end_us > cue.start_us]
+        bad.extend((other, cue) for other in active)
+        active.append(cue)
     return bad
 
 

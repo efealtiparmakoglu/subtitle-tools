@@ -145,5 +145,22 @@ class DelayParseTests(unittest.TestCase):
             parse_delay("90f", None)
 
 
+class TestNestedOverlaps(unittest.TestCase):
+    def test_unsorted_and_touching_cues(self):
+        from subtitle_tools.core import Cue, detect_overlaps
+
+        long = Cue(0, 100, "long")
+        first = Cue(10, 20, "first")
+        second = Cue(20, 80, "second")
+        third = Cue(70, 105, "third")
+        cues = [second, long, third, first]
+        self.assertEqual(ops.overlaps(cues), [
+            (long, first), (long, second), (long, third), (second, third),
+        ])
+        self.assertEqual(detect_overlaps(cues), [3, 0, 2])
+        self.assertEqual(detect_overlaps(cues, tolerance_us=30), [3, 0])
+        self.assertEqual(ops.overlaps([first, second]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
