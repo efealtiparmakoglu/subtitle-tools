@@ -62,13 +62,13 @@ def format_ts_vtt(us: int) -> str:
 
 
 def detect_overlaps(cues: List[Cue], tolerance_us: int = 1) -> List[int]:
-    """Return the indices of cues overlapping their predecessor."""
+    """Return original indices of cues overlapping any earlier cue."""
     bad: List[int] = []
-    ordered = sorted(range(len(cues)), key=lambda i: cues[i].start_us)
-    prev = None
-    for i in ordered:
-        c = cues[i]
-        if prev is not None and c.start_us < cues[prev].end_us - tolerance_us:
+    latest_end = None
+    for i in sorted(range(len(cues)), key=lambda i: cues[i].start_us):
+        cue = cues[i]
+        if latest_end is not None and cue.start_us < latest_end - tolerance_us:
             bad.append(i)
-        prev = i
+        if latest_end is None or cue.end_us > latest_end:
+            latest_end = cue.end_us
     return bad
